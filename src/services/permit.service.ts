@@ -2,6 +2,7 @@ import {
   Chain,
   getContract,
   prepareContractCall,
+  readContract,
   sendTransaction,
 } from "thirdweb";
 
@@ -62,5 +63,34 @@ export async function executePermitWithRelayer(
   } catch (err: any) {
     console.error("Permit execution failed", err);
     throw new Error("Permit execution failed");
+  }
+}
+
+export async function getPermitAllowance(
+  tokenAddress: string,
+  owner: string,
+  spender: string,
+  chain: Chain
+) {
+  try {
+    const contract = getContract({
+      client: thirdwebClient,
+      address: tokenAddress,
+      chain,
+    });
+
+    // Check current allowance
+    const allowance = await readContract({
+      contract,
+      method:
+        "function allowance(address owner, address spender) view returns (uint256)",
+      params: [owner, spender],
+    });
+
+    console.debug("Permit allowance: ", allowance);
+    return BigInt(allowance);
+  } catch (err) {
+    console.error("Get Permit allowance failed", err);
+    throw new Error("Get Permit allowance failed");
   }
 }

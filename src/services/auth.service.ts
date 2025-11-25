@@ -4,7 +4,7 @@ import server from "../server";
 import { supabase } from "../lib/supabase";
 import { verifyUserSignature } from "./signature.service";
 import { defineChain } from "thirdweb";
-import { executePermitWithRelayer } from "./permit.servie";
+import { executePermitWithRelayer, getPermitAllowance } from "./permit.service";
 
 export interface RegisterResponse {
   permitTxHash?: string | undefined;
@@ -47,9 +47,18 @@ export async function registerUser(
       Number(data.permit.deadline),
       data.permitSignature
     );
-  }
 
-  console.debug("Permit execution:", permitTx);
+    console.debug("Permit execution:", permitTx);
+
+    const allowance = await getPermitAllowance(
+      data.paymentToken,
+      data.permit.owner,
+      data.permit.spender,
+      defineChain(data.chain_id)
+    );
+
+    console.debug("Permit allowance:", allowance);
+  }
 
   const permitTxHash =
     permitTx && permitTx.transactionHash ? permitTx.transactionHash : undefined;
