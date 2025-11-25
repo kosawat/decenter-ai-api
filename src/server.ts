@@ -1,8 +1,10 @@
 import Fastify from "fastify";
 import dotenv from "dotenv";
 import corsPlugin from "./plugins/cors";
+import jwtPlugin from "./plugins/jwt";
 import chatRoutes from "./routes/chat.route";
 import modelsRoutes from "./routes/models.route";
+import authRoutes from "./routes/auth.route";
 
 dotenv.config();
 
@@ -15,10 +17,12 @@ const server = Fastify({
 
 // Register plugins
 server.register(corsPlugin);
+server.register(jwtPlugin);
 
 // Register Routes
 server.register(chatRoutes, { prefix: "/api/chats" });
 server.register(modelsRoutes, { prefix: "/api/models" });
+server.register(authRoutes, { prefix: "/api/auth" });
 
 // Root
 server.get("/", async () => {
@@ -40,6 +44,8 @@ server.setErrorHandler((error: any, request, reply) => {
     message,
   });
 });
+
+export default server;
 
 // Start server
 const start = async () => {
