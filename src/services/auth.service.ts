@@ -16,21 +16,13 @@ export async function registerUser(
   data: RegisterBody
 ): Promise<RegisterResponse> {
   // Verify payload signature
-  const payloadMessage = JSON.stringify({
-    iss: data.iss,
-    iat: data.iat,
-    sub: data.sub,
-    exp: data.exp,
-    calls: data.calls,
-    paymentToken: data.paymentToken,
-    chain_id: data.chain_id,
-  });
+  const payloadMessage = JSON.stringify(data.payload);
 
   const isSignatureValid = await verifyUserSignature(
     data.address,
     payloadMessage,
     data.signature,
-    defineChain(data.chain_id)
+    defineChain(data.payload.chain_id)
   );
 
   console.debug("Is User's signature valid: ", isSignatureValid);
@@ -40,8 +32,8 @@ export async function registerUser(
   if (data.permit && data.permitSignature) {
     permitTx = await executePermitWithRelayer(
       data.address,
-      defineChain(data.chain_id),
-      data.paymentToken,
+      defineChain(data.payload.chain_id),
+      data.payload.paymentToken,
       data.permit.spender,
       BigInt(data.permit.value),
       Number(data.permit.deadline),
@@ -51,10 +43,10 @@ export async function registerUser(
     console.debug("Permit execution:", permitTx);
 
     const allowance = await getPermitAllowance(
-      data.paymentToken,
+      data.payload.paymentToken,
       data.permit.owner,
       data.permit.spender,
-      defineChain(data.chain_id)
+      defineChain(data.payload.chain_id)
     );
 
     console.debug("Permit allowance:", allowance);

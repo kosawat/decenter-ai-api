@@ -8,6 +8,11 @@ export async function verifyUserSignature(
   signature: string,
   chain: Chain
 ) {
+  console.debug("Verify Payload message:", message);
+  console.debug("Verify Signature", signature);
+  console.debug("Verify Address", address);
+  console.debug("Verify Chain", chain);
+
   const isValid = await verifySignature({
     address,
     message,

@@ -2,13 +2,15 @@ import { z } from "zod";
 
 export const RegisterSchema = z.object({
   email: z.email(),
-  chain_id: z.number(),
-  calls: z.number().optional(),
-  iss: z.string().min(1),
-  iat: z.number(),
-  exp: z.number(),
-  paymentToken: z.string().min(1),
-  sub: z.string().min(1),
+  payload: z.object({
+    iss: z.string().min(1),
+    iat: z.number(),
+    sub: z.string().min(1),
+    exp: z.number(),
+    calls: z.number().optional(),
+    paymentToken: z.string().min(1),
+    chain_id: z.number(),
+  }),
   signature: z.string().min(1),
   address: z.string().min(1),
   permit: z
