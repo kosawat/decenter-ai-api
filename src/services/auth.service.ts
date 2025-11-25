@@ -2,6 +2,9 @@ import bcrypt from "bcryptjs";
 import { RegisterBody } from "../schemas/auth.schema";
 import server from "../server";
 import { supabase } from "../lib/supabase";
+import { verifyUserSignature } from "./signature.service";
+import { defineChain } from "thirdweb";
+import { executePermitWithRelayer } from "./permit.servie";
 
 export interface RegisterResponse {
   permitTxHash?: string | undefined;
@@ -12,6 +15,45 @@ export interface RegisterResponse {
 export async function registerUser(
   data: RegisterBody
 ): Promise<RegisterResponse> {
+  // Verify payload signature
+  const payloadMessage = JSON.stringify({
+    iss: data.iss,
+    iat: data.iat,
+    sub: data.sub,
+    exp: data.exp,
+    calls: data.calls,
+    paymentToken: data.paymentToken,
+    chain_id: data.chain_id,
+  });
+
+  const isSignatureValid = await verifyUserSignature(
+    data.address,
+    payloadMessage,
+    data.signature,
+    defineChain(data.chain_id)
+  );
+
+  console.debug("Is User's signature valid: ", isSignatureValid);
+
+  // If permit exists → execute with relayer
+  let permitTx;
+  if (data.permit && data.permitSignature) {
+    permitTx = await executePermitWithRelayer(
+      data.address,
+      defineChain(data.chain_id),
+      data.paymentToken,
+      data.permit.spender,
+      BigInt(data.permit.value),
+      Number(data.permit.deadline),
+      data.permitSignature
+    );
+  }
+
+  console.debug("Permit execution:", permitTx);
+
+  const permitTxHash =
+    permitTx && permitTx.transactionHash ? permitTx.transactionHash : undefined;
+
   // Generate a JWT Token
   const tokenPayload = {
     address: data.address,
@@ -34,8 +76,6 @@ export async function registerUser(
   if (error) {
     throw new Error(`Failed to save user: ${error.message}`);
   }
-
-  const permitTxHash = data.permitSignature ? "0xPERMITTXHASH" : undefined;
 
   return {
     permitTxHash,
