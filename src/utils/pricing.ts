@@ -9,63 +9,63 @@ export interface ModelCost {
 
 // Prices in USD per 1M tokens
 export const MODEL_PRICES: Record<string, ModelCost> = {
-  "gpt-4o": {
+  "openai/gpt-4o": {
     input: 2.5,
     cached: 1.25,
     output: 10.0,
   },
-  "gpt-4o-mini": {
+  "openai/gpt-4o-mini": {
     input: 0.15,
     cached: 0.08,
     output: 0.6,
   },
-  "gpt-4.1-mini": {
+  "openai/gpt-4.1-mini": {
     input: 0.4,
     cached: 0.1,
     output: 1.6,
   },
-  "gpt-4.1": {
+  "openai/gpt-4.1": {
     input: 2.0,
     cached: 0.5,
     output: 8.0,
   },
-  "phi-4": {
+  "openai/phi-4": {
     input: 0.13,
     output: 0.5,
   },
-  "phi-4-mini-instruct": {
+  "openai/phi-4-mini-instruct": {
     input: 0.08,
     output: 0.3,
   },
-  "phi-4-multimodal-instruct": {
+  "openai/phi-4-multimodal-instruct": {
     input: 0.08,
     output: 0.32,
   },
-  "deepseek-r1": {
+  "openai/deepseek-r1": {
     input: 1.35,
     output: 5.4,
   },
-  "deepseek-r1-0528": {
+  "openai/deepseek-r1-0528": {
     input: 1.35,
     output: 5.4,
   },
-  "deepseek-v3-0324": {
+  "openai/deepseek-v3-0324": {
     input: 1.14,
     output: 4.56,
   },
-  "groq-3-mini": {
+  "openai/groq-3-mini": {
     input: 0.25,
     output: 1.27,
   },
-  "groq-3": {
+  "openai/groq-3": {
     input: 3.0,
     output: 15.0,
   },
-  "llama-4-maverick-17b": {
+  "openai/llama-4-maverick-17b": {
     input: 0.25,
     output: 1.0,
   },
-  "llama-3.3-70b-instruct": {
+  "openai/llama-3.3-70b-instruct": {
     input: 0.71,
     output: 0.71,
   },

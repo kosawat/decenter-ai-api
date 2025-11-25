@@ -1,7 +1,8 @@
+import { GITHUB_MODEL_API_CONFIG } from "../../utils/config";
 import { ProviderAdapter } from "./provider.types";
 
-const GITHUB_API_URL =
-  process.env.GITHUB_MODELS_API_URL ?? "https://models.github.ai";
+const GITHUB_API_URL = GITHUB_MODEL_API_CONFIG.GITHUB_MODELS_API_URL;
+const GITHUB_MODEL_API_KEY = GITHUB_MODEL_API_CONFIG.GITHUB_MODEL_API_KEY;
 
 /**
  * Calls the GitHub Models API to generate a chat completion.
@@ -18,7 +19,7 @@ export const GitHubAdapter: ProviderAdapter = {
     const response = await fetch(url, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${process.env.GITHUB_MODEL_API_KEY}`,
+        Authorization: `Bearer ${GITHUB_MODEL_API_KEY}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({

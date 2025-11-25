@@ -2,6 +2,7 @@ import Fastify from "fastify";
 import dotenv from "dotenv";
 import corsPlugin from "./plugins/cors";
 import chatRoutes from "./routes/chat.route";
+import modelsRoutes from "./routes/models.route";
 
 dotenv.config();
 
@@ -17,11 +18,15 @@ server.register(corsPlugin);
 
 // Register Routes
 server.register(chatRoutes, { prefix: "/api/chats" });
+server.register(modelsRoutes, { prefix: "/api/models" });
 
 // Root
 server.get("/", async () => {
   return { message: "DeCenter AI API server is running..." };
 });
+
+// Health check route
+server.get("/health", async () => ({ status: "ok" }));
 
 // Global error handler
 server.setErrorHandler((error: any, request, reply) => {
